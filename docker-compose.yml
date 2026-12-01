@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # ── Service 1: Database PostgreSQL ──────────────────────────────
+  database_lokal:
+    image: postgres:15
+    container_name: ${ENV_DB_CONTAINER_NAME}
+    restart: always
+    environment:
+      POSTGRES_USER: ${ENV_DB_USER}
+      POSTGRES_PASSWORD: ${ENV_DB_PASSWORD}
+      POSTGRES_DB: ${ENV_DB_NAME}
+    ports:
+      - "${ENV_DB_PORT_HOST}:5432"
+    volumes:
+      - ${ENV_DB_VOLUME_NAME}:/var/lib/postgresql/data
+
+  # ── Service 2: Aplikasi Go (MetricForge) ────────────────────────
+  app:
+    build: .
+    container_name: ${ENV_CONTAINER_NAME}
+    restart: always
+    ports:
+      - "${ENV_PORT}:${ENV_PORT}"
+    env_file:
+      - .env
+    depends_on:
+      - database_lokal
+
+volumes:
+  postgres_articles_data:
