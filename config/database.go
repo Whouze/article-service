@@ -20,7 +20,7 @@ func Connection() *sql.DB {
 		AppConfig.DbPort,
 	)
 
-	db, err := sql.Open("postgres", dsn)
+	db, err := sql.Open("pgx", dsn)
 	if err != nil {
 		log.Default().Fatalf("Error opening database: %v", err)
 	}
