@@ -46,7 +46,7 @@ func NewArticleRepository(db *sql.DB) *ArticleRepository {
 // dibantu AI untuk membuat pgErrors agar bisa menyesuaikan error dari PostgreSQL
 func (r *ArticleRepository) CreateArticle(ctx context.Context, article *models.Articles) error {
 	err := r.db.QueryRowContext(ctx,
-		"INSERT INTO articles (id,author_id,title,body) VALUES ($1, $2, $3, $4)",
+		"INSERT INTO articles (id,author_id,title,body) VALUES ($1, $2, $3, $4) RETURNING created_at",
 		article.ID, article.AuthorID, article.Title, article.Body,
 	).Scan(&article.CreatedAt)
 
@@ -164,7 +164,7 @@ func (r *ArticleRepository) GetArticleByID(ctx context.Context, id uuid.UUID) (*
 
 func (r *ArticleRepository) UpdateArticleRequest(ctx context.Context, article *models.Articles) error {
 	err := r.db.QueryRowContext(ctx,
-		"UPDATE articles SET title = $1, body = $2 WHERE id = $3",
+		"UPDATE articles SET title = $1, body = $2 WHERE id = $3 RETURNING author_id, created_at",
 		article.Title, article.Body, article.ID,
 	).Scan(&article.AuthorID, &article.CreatedAt)
 
