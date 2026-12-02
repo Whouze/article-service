@@ -9,6 +9,8 @@ import (
 func init() {
 	// Load env var ke struct Config
 	config.Settings()
+	// Koneksi ke database
+	config.Connection()
 }
 
 func main() {
