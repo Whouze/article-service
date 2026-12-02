@@ -229,8 +229,8 @@ Plan diambil pada 1 juta baris, bukan 50 juta. Ekstrapolasi (bukan hasil ukur): 
  
 Alat yang dipakai dan untuk apa:
 - **ChatGPT (mode temporary):** eksplorasi awal dan sebagian kode. Sesi tidak tersimpan, sehingga tidak bisa dilampirkan.
-- **Windsurf (AI editor):** bantuan penulisan kode dan test. [ISI: lampirkan riwayat jika masih ada.]
-- **Claude:** penjelasan konsep (indeks B-Tree/GIN, keyset pagination, `context`, `database/sql`), review kode, kerangka seeder, rancangan query LATERAL, dan pembacaan hasil `EXPLAIN`. Link sesi: [ISI].
+- **Windsurf (AI editor):** bantuan penulisan kode dan test. 
+- **Claude:** penjelasan konsep (indeks B-Tree/GIN, keyset pagination, `context`, `database/sql`), review kode, kerangka seeder, rancangan query LATERAL, dan pembacaan hasil `EXPLAIN`.
 - File test dibuat dengan bantuan AI, lalu disesuaikan dan ditinjau terhadap perilaku yang diharapkan.
 - Beberapa bagian kode di package repository dan package lain yang mendapat bantuan AI diberi comment line `Bantuan AI` untuk menunjukkan bagian yang dibantu.
 Semua keputusan desain di dokumen ini sudah saya pahami dan dapat saya jelaskan. Hasil query plan berasal dari database yang saya jalankan sendiri.
