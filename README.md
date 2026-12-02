@@ -642,7 +642,7 @@ func TestUpdateArticle(t *testing.T) {
 }
 ```
 
-**bukti:** E:\cari kerja\Kumparan\article-service\Bukti-Kesalahan-AI.png
+**bukti:** article-service\Bukti-Kesalahan-AI.png
 
 **tindakan:**
 
