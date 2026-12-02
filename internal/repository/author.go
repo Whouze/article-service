@@ -25,7 +25,7 @@ func (r *AuthorRepository) CreateAuthor(ctx context.Context, author *models.Auth
 	return err
 }
 
-// dibantu AI untuk menerjemahkan Find dari GORM ke SQL
+// Bantuan AI: mengubah pengambilan daftar author dari pola GORM menjadi query SQL langsung.
 func (r *AuthorRepository) ListAuthors(ctx context.Context, limit int, offset int) ([]*models.Author, error) {
 	var authors []*models.Author
 	rows, err := r.db.QueryContext(ctx,

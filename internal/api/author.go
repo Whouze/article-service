@@ -31,7 +31,7 @@ func (h *Authorhandler) Create(c *gin.Context) {
 		return
 	}
 
-	// Dibantu AI untuk membuat contex yang akan dikirim ke service
+	// Bantuan AI: menambahkan timeout pada context sebelum request diteruskan ke service.
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 3*time.Second)
 	defer cancel()
 

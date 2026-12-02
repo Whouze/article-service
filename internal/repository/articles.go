@@ -70,9 +70,39 @@ func (r *ArticleRepository) ListArticles(ctx context.Context, filter ListFilter)
 		return fmt.Sprintf("$%d", len(args))
 	}
 
+	limitP := arg(filter.Limit + 1)
+
+	var sqlStr string
 	if filter.AuthorName != "" {
-		where = append(where,
-			"a.author_id IN (SELECT id FROM authors WHERE name = "+arg(filter.AuthorName)+")")
+		conds := append([]string{"a.author_id = x.id"}, where...)
+		nameP := arg(filter.AuthorName)
+		sqlStr = `
+			SELECT t.id, t.title, t.body, t.created_at, au.id, au.name
+			FROM (
+				SELECT p.*
+				FROM authors x
+				CROSS JOIN LATERAL (
+					SELECT a.id, a.author_id, a.title, a.body, a.created_at
+					FROM articles a
+					WHERE ` + strings.Join(conds, " AND ") + `
+					ORDER BY a.created_at DESC, a.id DESC
+					LIMIT ` + limitP + `
+				) p
+				WHERE x.name = ` + nameP + `
+				ORDER BY p.created_at DESC, p.id DESC
+				LIMIT ` + limitP + `
+			) t
+			JOIN authors au ON au.id = t.author_id
+			ORDER BY t.created_at DESC, t.id DESC`
+	} else {
+		sqlStr = `
+			SELECT a.id, a.title, a.body, a.created_at, au.id, au.name
+			FROM articles a
+			JOIN authors au ON au.id = a.author_id`
+		if len(where) > 0 {
+			sqlStr += " WHERE " + strings.Join(where, " AND ")
+		}
+		sqlStr += " ORDER BY a.created_at DESC, a.id DESC LIMIT " + limitP
 	}
 	if filter.Query != "" {
 		where = append(where,

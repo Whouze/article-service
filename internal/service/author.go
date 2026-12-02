@@ -23,7 +23,7 @@ func NewAuthorService(repo AuthorRepository) *AuthorService {
 	return &AuthorService{repo: repo, newID: uuid.NewV7}
 }
 
-// ini untuk test yang dibuat oleh AI, agar bisa di mock ID nya
+// Bantuan AI: menyediakan ID generator yang dapat diganti agar pembuatan ID bisa dikendalikan saat pengujian.
 func NewAuthorServiceWithIDGen(repo AuthorRepository, newID func() (uuid.UUID, error)) *AuthorService {
 	return &AuthorService{repo: repo, newID: newID}
 }

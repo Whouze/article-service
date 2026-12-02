@@ -76,7 +76,7 @@ func (s *ArticleService) ListArticles(ctx context.Context, req dto.ListArticlesR
 		limit = 100
 	}
 
-	//ini dari AI untuk melakukan decode pada cursor yang akan dikirimkan
+	// Bantuan AI: mendekode cursor dari request sebelum menggunakannya pada query repository.
 	var cur *repository.Cursor
 	if req.Cursor != "" {
 		c, err := decodeCursor(req.Cursor)
@@ -104,7 +104,7 @@ func (s *ArticleService) ListArticles(ctx context.Context, req dto.ListArticlesR
 	item := make([]dto.ArticleWithAuthorResponse, 0, len(rows))
 	for _, r := range rows {
 		item = append(item, dto.ArticleWithAuthorResponse{
-			ID: r.AuthorID,
+			ID: r.ID,
 			ArticleBase: dto.ArticleBase{
 				Title: r.Title,
 				Body:  r.Body,

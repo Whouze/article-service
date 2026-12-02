@@ -33,7 +33,7 @@ type ArticleWithAuthorResponse struct {
 	Author    AuthorResponse `json:"author"`
 }
 
-// saran dari AI untuk membuat dto untuk list articles, agar bisa menampung response dari list articles
+// saran dari AI untuk membuat dto untuk list articles (reques & response) agar bisa menampung response dari list articles
 type ListArticlesRequest struct {
 	AuthorName string `form:"author"`
 	Query      string `form:"query"`
