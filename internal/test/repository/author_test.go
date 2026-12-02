@@ -12,7 +12,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	// Sesuaikan dengan module path project kamu.
 	"article-service/internal/models"
 	"article-service/internal/repository"
 )
@@ -42,7 +41,7 @@ func TestCreateAuthor(t *testing.T) {
 
 	author := &models.Author{
 		ID:   uuid.New(),
-		Name: "Abimanyu",
+		Name: "Andika",
 	}
 
 	mock.ExpectExec(regexp.QuoteMeta(
@@ -63,7 +62,7 @@ func TestCreateAuthor_Error(t *testing.T) {
 
 	author := &models.Author{
 		ID:   uuid.New(),
-		Name: "Abimanyu",
+		Name: "Andika",
 	}
 
 	mock.ExpectExec(regexp.QuoteMeta(
@@ -86,7 +85,7 @@ func TestListAuthors(t *testing.T) {
 	id2 := uuid.New()
 
 	rows := sqlmock.NewRows([]string{"id", "name"}).
-		AddRow(id1, "Abimanyu").
+		AddRow(id1, "Andika").
 		AddRow(id2, "Budi")
 
 	mock.ExpectQuery(regexp.QuoteMeta(
@@ -101,7 +100,7 @@ func TestListAuthors(t *testing.T) {
 	require.Len(t, authors, 2)
 
 	assert.Equal(t, id1, authors[0].ID)
-	assert.Equal(t, "Abimanyu", authors[0].Name)
+	assert.Equal(t, "Andika", authors[0].Name)
 
 	assert.Equal(t, id2, authors[1].ID)
 	assert.Equal(t, "Budi", authors[1].Name)
@@ -152,7 +151,7 @@ func TestGetAuthorByID(t *testing.T) {
 	id := uuid.New()
 
 	rows := sqlmock.NewRows([]string{"id", "name"}).
-		AddRow(id, "Abimanyu")
+		AddRow(id, "Andika")
 
 	mock.ExpectQuery(regexp.QuoteMeta(
 		"SELECT id, name FROM authors WHERE id = $1",
@@ -166,7 +165,7 @@ func TestGetAuthorByID(t *testing.T) {
 	require.NotNil(t, author)
 
 	assert.Equal(t, id, author.ID)
-	assert.Equal(t, "Abimanyu", author.Name)
+	assert.Equal(t, "Andika", author.Name)
 
 	assert.NoError(t, mock.ExpectationsWereMet())
 }
