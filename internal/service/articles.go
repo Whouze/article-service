@@ -13,7 +13,7 @@ import (
 
 type ArticleRepository interface {
 	CreateArticle(ctx context.Context, article *models.Articles) error
-	listArticles(ctx context.Context, f repository.ListFilter) ([]repository.ArticleRow, error)
+	ListArticles(ctx context.Context, f repository.ListFilter) ([]repository.ArticleRow, error)
 	UpdateArticleRequest(ctx context.Context, article *models.Articles) error
 }
 
@@ -30,19 +30,15 @@ func NewArticleServiceWithIDGen(repo ArticleRepository, newID func() (uuid.UUID,
 	return &ArticleService{repo: repo, newID: newID}
 }
 
-var (
-	ErrInvalidInput = errors.New("invalid input")
-)
-
 func (s *ArticleService) CreateArticle(ctx context.Context, req dto.CreateArticleRequest) (*dto.ArticleResponse, error) {
 	authorID := req.AuthorID
 	if authorID == uuid.Nil {
-		return nil, ErrInvalidInput
+		return nil, models.ErrInvalidInput
 	}
 	title := strings.TrimSpace(req.Title)
 	body := strings.TrimSpace(req.Body)
 	if title == "" || body == "" {
-		return nil, ErrInvalidInput
+		return nil, models.ErrInvalidInput
 	}
 
 	id, err := s.newID()
@@ -69,7 +65,7 @@ func (s *ArticleService) CreateArticle(ctx context.Context, req dto.CreateArticl
 	return res, nil
 }
 
-func (s *ArticleService) listArticles(ctx context.Context, req dto.ListArticlesRequest) (*dto.ListArticlesResponse, error) {
+func (s *ArticleService) ListArticles(ctx context.Context, req dto.ListArticlesRequest) (*dto.ListArticlesResponse, error) {
 	// Implementasi untuk memanggil repository dan mengembalikan hasilnya
 	limit := req.Limit
 	if limit <= 0 {
@@ -84,12 +80,12 @@ func (s *ArticleService) listArticles(ctx context.Context, req dto.ListArticlesR
 	if req.Cursor != "" {
 		c, err := decodeCursor(req.Cursor)
 		if err != nil {
-			return nil, ErrInvalidInput // 400
+			return nil, models.ErrInvalidInput // 400
 		}
 		cur = c
 	}
 
-	rows, err := s.repo.listArticles(ctx, repository.ListFilter{
+	rows, err := s.repo.ListArticles(ctx, repository.ListFilter{
 		AuthorName: strings.TrimSpace(req.AuthorName),
 		Query:      strings.TrimSpace(req.Query),
 		Cursor:     cur,
@@ -134,13 +130,13 @@ func (s *ArticleService) listArticles(ctx context.Context, req dto.ListArticlesR
 
 func (s *ArticleService) UpdateArticle(ctx context.Context, id uuid.UUID, req dto.UpdateArticleRequest) (*dto.ArticleResponse, error) {
 	if id == uuid.Nil {
-		return nil, ErrInvalidInput
+		return nil, models.ErrInvalidInput
 	}
 
 	title := strings.TrimSpace(req.Title)
 	body := strings.TrimSpace(req.Body)
 	if title == "" || body == "" {
-		return nil, ErrInvalidInput
+		return nil, models.ErrInvalidInput
 	}
 
 	article := &models.Articles{

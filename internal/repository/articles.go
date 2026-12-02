@@ -63,7 +63,7 @@ func (r *ArticleRepository) CreateArticle(ctx context.Context, article *models.A
 }
 
 // dibantu AI untuk membuat sebuah filter listArticles agar bisa menyesuaikan query dan pagination yang diinginkan
-func (r *ArticleRepository) listArticles(ctx context.Context, filter ListFilter) ([]ArticleRow, error) {
+func (r *ArticleRepository) ListArticles(ctx context.Context, filter ListFilter) ([]ArticleRow, error) {
 	var (
 		where []string
 		args  []any
