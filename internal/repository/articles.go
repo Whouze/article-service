@@ -43,20 +43,16 @@ func NewArticleRepository(db *sql.DB) *ArticleRepository {
 	return &ArticleRepository{db: db}
 }
 
-var (
-	ErrArticleNotFound = errors.New("article not found")
-)
-
 // dibantu AI untuk membuat pgErrors agar bisa menyesuaikan error dari PostgreSQL
 func (r *ArticleRepository) CreateArticle(ctx context.Context, article *models.Articles) error {
 	err := r.db.QueryRowContext(ctx,
-		"INSERT INTO articles (id,author_id,title,content) VALUES ($1, $2, $3, $4)",
+		"INSERT INTO articles (id,author_id,title,body) VALUES ($1, $2, $3, $4)",
 		article.ID, article.AuthorID, article.Title, article.Body,
 	).Scan(&article.CreatedAt)
 
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23503" { // foreign_key_violation
-		return ErrAuthorNotFound // handler ubah jadi 404/422, bukan 500
+		return models.ErrAuthorNotFound // handler ubah jadi 404/422, bukan 500
 	}
 
 	return err
@@ -89,7 +85,7 @@ func (r *ArticleRepository) ListArticles(ctx context.Context, filter ListFilter)
 	}
 
 	sqlQuery := `
-		SELECT a.id, a.title, a.content, a.created_at, au.author_id, au.name
+		SELECT a.id, a.title, a.body, a.created_at, au.author_id, au.name
 		FROM articles a
 		JOIN authors au ON a.author_id = au.id
 	`
@@ -118,15 +114,33 @@ func (r *ArticleRepository) ListArticles(ctx context.Context, filter ListFilter)
 	return out, rows.Err()
 }
 
-func (r *ArticleRepository) UpdateArticle(ctx context.Context, article *models.Articles) error {
+// disarankan dari AI menggunakan Article row ketimbang models Articles, supaya bisa mengembalikan author id dan author name
+func (r *ArticleRepository) GetArticleByID(ctx context.Context, id uuid.UUID) (*ArticleRow, error) {
+	var x ArticleRow
+	err := r.db.QueryRowContext(ctx, `
+		SELECT a.id, a.author_id, au.name, a.title, a.body, a.created_at
+		FROM articles a
+		JOIN authors au ON au.id = a.author_id
+		WHERE a.id = $1`, id,
+	).Scan(&x.ID, &x.AuthorID, &x.AuthorName, &x.Title, &x.Body, &x.CreatedAt)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, models.ErrArticleNotFound
+		}
+		return nil, err
+	}
+	return &x, nil
+}
+
+func (r *ArticleRepository) UpdateArticleRequest(ctx context.Context, article *models.Articles) error {
 	err := r.db.QueryRowContext(ctx,
-		"UPDATE articles SET title = $1, content = $2 WHERE id = $3",
+		"UPDATE articles SET title = $1, body = $2 WHERE id = $3",
 		article.Title, article.Body, article.ID,
 	).Scan(&article.AuthorID, &article.CreatedAt)
 
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return ErrArticleNotFound
+			return models.ErrArticleNotFound
 		}
 		return nil
 	}

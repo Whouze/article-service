@@ -11,6 +11,8 @@ import (
 	"github.com/pressly/goose/v3"
 )
 
+var DB *sql.DB
+
 func Connection() *sql.DB {
 	dsn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=Asia/Jakarta",
 		AppConfig.DbHost,
@@ -43,5 +45,6 @@ func Connection() *sql.DB {
 	}
 	slog.Info("migrations successfully run")
 
+	DB = db
 	return db
 }

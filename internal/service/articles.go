@@ -14,6 +14,7 @@ import (
 type ArticleRepository interface {
 	CreateArticle(ctx context.Context, article *models.Articles) error
 	ListArticles(ctx context.Context, f repository.ListFilter) ([]repository.ArticleRow, error)
+	GetArticleByID(ctx context.Context, id uuid.UUID) (*repository.ArticleRow, error)
 	UpdateArticleRequest(ctx context.Context, article *models.Articles) error
 }
 
@@ -126,6 +127,27 @@ func (s *ArticleService) ListArticles(ctx context.Context, req dto.ListArticlesR
 	}
 
 	return resp, nil
+}
+
+func (s *ArticleService) GetArticleByID(ctx context.Context, id uuid.UUID) (*dto.ArticleWithAuthorResponse, error) {
+	if id == uuid.Nil {
+		return nil, models.ErrInvalidInput
+	}
+
+	row, err := s.repo.GetArticleByID(ctx, id)
+	if err != nil {
+		return nil, err // ErrArticleNotFound diteruskan agar handler membalas 404
+	}
+
+	return &dto.ArticleWithAuthorResponse{
+		ID:          row.ID,
+		ArticleBase: dto.ArticleBase{Title: row.Title, Body: row.Body},
+		CreatedAt:   row.CreatedAt,
+		Author: dto.AuthorResponse{
+			ID:         row.AuthorID,
+			AuthorBase: dto.AuthorBase{Name: row.AuthorName},
+		},
+	}, nil
 }
 
 func (s *ArticleService) UpdateArticle(ctx context.Context, id uuid.UUID, req dto.UpdateArticleRequest) (*dto.ArticleResponse, error) {

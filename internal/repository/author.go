@@ -5,18 +5,12 @@ import (
 	"context"
 	"database/sql"
 
-	"errors"
-
 	"github.com/google/uuid"
 )
 
 type AuthorRepository struct {
 	db *sql.DB
 }
-
-var (
-	ErrAuthorNotFound = errors.New("author not found")
-)
 
 func NewAuthorRepository(db *sql.DB) *AuthorRepository {
 	return &AuthorRepository{db: db}
@@ -68,7 +62,7 @@ func (r *AuthorRepository) GetAuthorByID(ctx context.Context, id uuid.UUID) (*mo
 
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, ErrAuthorNotFound
+			return nil, models.ErrAuthorNotFound
 		}
 		return nil, err
 	}

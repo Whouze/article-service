@@ -4,7 +4,6 @@ import (
 	"article-service/internal/dto"
 	"article-service/internal/models"
 	"context"
-	"errors"
 
 	"github.com/google/uuid"
 )
@@ -29,14 +28,10 @@ func NewAuthorServiceWithIDGen(repo AuthorRepository, newID func() (uuid.UUID, e
 	return &AuthorService{repo: repo, newID: newID}
 }
 
-var (
-	ErrInvalidAuthorName = errors.New("invalid author name")
-)
-
 func (s *AuthorService) CreateAuthor(ctx context.Context, req dto.AuthorBase) (*dto.AuthorResponse, error) {
 	name := req.Name
 	if name == "" {
-		return nil, ErrInvalidAuthorName
+		return nil, models.ErrInvalidAuthorName
 	}
 
 	id, err := s.newID()
